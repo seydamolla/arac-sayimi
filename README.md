@@ -50,4 +50,8 @@ Başlangıç için Roboflow’un ham trafik klibi otomobil sayımına uygun. Bis
 
 Eğitim sürerken, sayım komutundaki `--weights` değerini `yolo11n.pt` yaparak standart araç sınıflarıyla otomobil demosu yapılabilir. E-scooter’ın ayrı sınıf olarak sayılması için e-scooter etiketiyle eğitilmiş ağırlıklar gerekir.
 
+Öndeki araç arkadaki aracı kısmen kapatıyorsa takip ayarını `--tracker configs/bytetrack-yakin-arac.yaml --conf 0.05` ile deneyebilirsin. Trafik klibinde hazır YOLO11n ile bu ayar, aynı çizgide elle sayılan 9 geçişin tamamını yakaladı. Varsayılan ayarla 8 geçiş kaydedilmişti.
+
+E-scooter etiketleriyle eğitilen deneme ağırlığı ve sınıf bazında test sonuçları [model klasöründe](models/README.md). Trafik demosu için hazır `yolo11n.pt` ve yukarıdaki takip ayarını kullan.
+
 Çıktılar çizgi ve kutuları gösteren sessiz MP4, geçiş zamanlarını ve takip numaralarını içeren CSV ve sınıf toplamlarını içeren JSON dosyasıdır. Sunumda, elle saydığın geçişleri CSV’deki olaylarla karşılaştır. Birbirini tamamen örten araçlar ya da takip numarasının değişmesi sayım hatasına yol açabilir.

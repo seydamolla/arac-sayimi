@@ -109,7 +109,7 @@ def count(args: argparse.Namespace) -> None:
                 result = model.track(
                     frame,
                     persist=True,
-                    tracker="bytetrack.yaml",
+                    tracker=args.tracker,
                     classes=ids,
                     conf=args.conf,
                     imgsz=args.imgsz,
@@ -209,6 +209,7 @@ def main() -> None:
     counting.add_argument("--line", type=float, nargs=4, required=True)
     counting.add_argument("--margin", type=float, default=6)
     counting.add_argument("--conf", type=float, default=0.15)
+    counting.add_argument("--tracker", default="bytetrack.yaml", help="Takipçi YAML dosyası")
     for command in (training, counting):
         command.add_argument("--imgsz", type=int, default=640)
         command.add_argument("--device", default=None, help="cpu veya CUDA için 0")
