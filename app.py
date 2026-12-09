@@ -76,8 +76,13 @@ def count(args: argparse.Namespace) -> None:
             raise ValueError(f"Çıktı zaten var: {path}. Başka bir çıktı adı seç.")
     video_path.parent.mkdir(parents=True, exist_ok=True)
     model = YOLO(args.weights)
-    names = {key: CATEGORIES.get(value.lower()) for key, value in model.names.items()}
-    ids = [key for key, value in names.items() if value is not None]
+    names = {
+        key: name
+        for key, value in model.names.items()
+        if (name := CATEGORIES.get(value.lower())) is not None
+        and (args.only is None or name == args.only)
+    }
+    ids = list(names)
     if not ids:
         raise ValueError("Modelde desteklenen araç sınıfı bulunamadı.")
 
@@ -129,8 +134,6 @@ def count(args: argparse.Namespace) -> None:
                     )
                     for track_id, class_id, (left, _, right, bottom) in rows:
                         category = names[int(class_id)]
-                        if category is None:
-                            continue
                         center = ((left + right) / 2, bottom)
                         event = counter.observe(
                             int(track_id), category, center, frame_number
@@ -179,10 +182,7 @@ def count(args: argparse.Namespace) -> None:
     summary = {
         "kare_sayisi": frame_number,
         "toplam": totals.total(),
-        "siniflar": {
-            name: totals[name]
-            for name in sorted({name for name in names.values() if name is not None})
-        },
+        "siniflar": {name: totals[name] for name in sorted(set(names.values()))},
         "agirlik": args.weights,
         "cizgi": args.line,
     }
@@ -209,7 +209,12 @@ def main() -> None:
     counting.add_argument("--line", type=float, nargs=4, required=True)
     counting.add_argument("--margin", type=float, default=6)
     counting.add_argument("--conf", type=float, default=0.15)
-    counting.add_argument("--tracker", default="bytetrack.yaml", help="Takipçi YAML dosyası")
+    counting.add_argument(
+        "--tracker", default="bytetrack.yaml", help="Takipçi YAML dosyası"
+    )
+    counting.add_argument(
+        "--only", choices=sorted(set(CATEGORIES.values())), help="Yalnız bu sınıfı say."
+    )
     for command in (training, counting):
         command.add_argument("--imgsz", type=int, default=640)
         command.add_argument("--device", default=None, help="cpu veya CUDA için 0")
