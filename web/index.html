@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Video üzerinden araç takibi ve çizgi geçişi sayımı.">
+  <title>Araç Sayımı · Video analiz paneli</title>
+  <link rel="icon" href="media/vehicle-tracking-logo.png" type="image/png">
+  <link rel="stylesheet" href="site.css?v=traffic-video">
+  <script src="site.js?v=automatic-line" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell masthead">
+      <a class="brand" href="./" aria-label="Araç Sayımı ana sayfa"><img class="brand-icon" src="media/vehicle-tracking-logo.png" width="40" height="40" alt="">Araç Sayımı</a>
+      <div class="top-actions">
+        <span class="service" id="service"><span></span>Yerel analiz</span>
+        <button class="button secondary" id="open-upload" type="button"><span aria-hidden="true">＋</span> Video yükle</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" id="no-video" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">TRAFİK ANALİZİ</p>
+        <h1 id="page-title">Video ile<br>araç sayımı<span>.</span></h1>
+        <p>Videonu yükle. Araçları türlerine göre say ve her kaydı videodaki anıyla birlikte incele.</p>
+        <button class="button primary" id="hero-upload" type="button">Video yükle <span aria-hidden="true">↗</span></button>
+      </div>
+      <figure class="intro-media">
+        <video id="traffic-preview" src="media/traffic-preview.mp4" autoplay muted loop playsinline
+          aria-label="Örnek trafik videosu"></video>
+        <figcaption>Örnek trafik videosu</figcaption>
+        <button class="preview-control" id="toggle-traffic-preview" type="button" aria-label="Örnek videoyu oynat">
+          <span aria-hidden="true">▶</span>
+        </button>
+      </figure>
+    </section>
+    <section id="result-section" aria-label="Video sonucu" hidden>
+      <div class="dashboard">
+        <section class="panel footage" aria-labelledby="scene-title">
+          <div class="panel-heading">
+            <div><p class="eyebrow" id="scene-type"></p><h2 id="scene-title"></h2></div>
+            <span class="tag" id="video-tag">İşlenmiş video</span>
+          </div>
+          <div class="screen">
+            <video id="scene-video" controls playsinline preload="metadata" aria-label="İşlenmiş sayım videosu"></video>
+          </div>
+          <div class="screen-caption"><span id="scene-line" class="line-key"><i aria-hidden="true"></i> <span id="scene-line-label">Sayım çizgisi</span></span><span id="scene-model"></span></div>
+        </section>
+        <aside class="panel report" aria-labelledby="results-heading">
+          <p class="eyebrow">SONUÇLAR</p>
+          <h2 id="results-heading">Geçiş özeti</h2>
+          <div class="metrics">
+            <div><span>Sayılan araç</span><strong id="actual">—</strong></div>
+          </div>
+          <p id="result-status" class="result-status" hidden></p>
+          <dl class="classes" id="classes"></dl>
+          <div class="downloads" id="downloads" hidden>
+            <a class="button secondary" id="csv-link" download>CSV indir</a>
+            <a class="button secondary" id="video-link" download>Video indir</a>
+            <a class="button secondary" id="raw-link" download hidden>Ham video</a>
+          </div>
+        </aside>
+      </div>
+      <section class="panel event-panel" aria-labelledby="event-heading">
+        <div class="panel-heading"><h2 id="event-heading">Çizgi geçişleri</h2><p class="event-hint">Bir kayda tıklayarak videodaki anına git.</p></div>
+        <div id="events" class="events"></div>
+      </section>
+    </section>
+    <footer><span>YOLO11 · ByteTrack</span><span id="source"></span></footer>
+  </main>
+  <dialog id="upload-dialog" aria-labelledby="upload-title">
+    <form id="upload-form">
+      <div class="dialog-head"><div><p class="eyebrow">YEREL ANALİZ</p><h2 id="upload-title">Yeni video sayımı</h2></div><button id="close-upload" type="button" aria-label="Pencereyi kapat" class="button close">×</button></div>
+      <div id="offline-note" class="connection-note" hidden>
+        <p><strong>Yerel sayım servisi kapalı.</strong> <strong>Siteyi Başlat</strong> dosyasını çalıştır ve açılan pencereyi açık bırak.</p>
+        <button id="retry-connection" type="button" class="button secondary">Tekrar bağlan</button>
+      </div>
+      <div id="upload-controls">
+        <label class="file-field">Video dosyası <span>MP4, MOV, AVI veya WebM · En fazla 125 MB</span><input id="file" name="video" type="file" accept=".mp4,.mov,.avi,.webm,.mkv,video/*" required></label>
+        <label class="field" for="method">Sayım yöntemi</label>
+        <div class="select"><select name="method" id="method"><option value="line" selected>Çizgiyi geçen araçlar</option><option value="visible">Görünen araçlar</option></select></div>
+        <label class="field" for="mode">Araç grubu</label>
+        <div class="select"><select name="mode" id="mode"><option value="traffic">Trafik ve bisiklet · YOLO11n</option><option value="mixed">Tüm araçlar, e-scooter dahil · Deneysel</option><option value="bike">Yalnız bisiklet · YOLO11n</option><option value="scooter">Yalnız e-scooter · İnce ayarlı model</option></select></div>
+        <div class="preview" id="upload-preview" hidden><video id="preview-video" playsinline muted preload="metadata"></video><div id="preview-line" hidden></div></div>
+        <div id="line-placement-field">
+          <label class="field" for="line-placement">Sayım çizgisi</label>
+          <div class="select"><select name="line_placement" id="line-placement"><option value="auto">Otomatik yerleştir</option><option value="manual">Elle ayarla</option></select></div>
+        </div>
+        <div id="line-controls" class="line-controls" hidden>
+          <div><label class="field" for="orientation">Çizgi yönü</label><div class="select"><select name="orientation" id="orientation"><option value="horizontal">Yatay</option><option value="vertical">Dikey</option></select></div></div>
+          <div><label class="field" for="position">Çizgi konumu <output id="position-value" for="position">%58</output></label><input name="position" id="position" type="range" min="10" max="90" value="58"></div>
+        </div>
+        <label class="field" for="resolution">Analiz boyutu</label>
+        <div class="select resolution"><select name="resolution" id="resolution"><option value="640">640 px · Standart</option><option value="960">960 px · Ayrıntılı</option><option value="1280">1280 px · Küçük araçlar</option></select></div>
+        <button id="submit-upload" type="submit" class="button primary wide">Sayımı başlat</button>
+      </div>
+      <p class="job-status" id="job-status" role="status" aria-live="polite"></p>
+      <progress id="job-progress" aria-label="İşlenen video karesi" hidden></progress>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -8,5 +8,7 @@ runs/
 data/downloads/
 data/training/
 *.pt
+*.part
 *.mp4
+!web/media/traffic-preview.mp4
 *.bundle

@@ -4,4 +4,5 @@ track_low_thresh: 0.025
 new_track_thresh: 0.07
 track_buffer: 30
 match_thresh: 0.85
-fuse_score: true
+# Match boxes by position so two low-confidence scooter detections can share a track.
+fuse_score: false
